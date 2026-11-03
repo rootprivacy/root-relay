@@ -5,7 +5,7 @@ import { TRUSTED_PROXIES_COUNT, CLIENT_IP_HEADER } from "./config.js";
 const MAX_CONNECTIONS_PER_IP = 100;
 const CONNECTIONS_PER_IP_WARN_THRESHOLD = 10;
 
-export const getIp = (req) => (CLIENT_IP_HEADER && req.headers[CLIENT_IP_HEADER]) || proxyaddr(req, (addr, hop) => hop < TRUSTED_PROXIES_COUNT);
+export const getIp = (req) => (CLIENT_IP_HEADER && req.headers[CLIENT_IP_HEADER]) || proxyaddr(req, (_addr, i) => i < TRUSTED_PROXIES_COUNT);
 
 // Standard: 10 requests per second per IP
 export const standardLimiter = rateLimit({
