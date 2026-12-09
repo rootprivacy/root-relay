@@ -15,6 +15,22 @@ export const standardLimiter = rateLimit({
     message: { error: "Too many requests" },
 });
 
+// Notification image uploads: 5 per 10 seconds per IP
+export const imageUploadLimiter = rateLimit({
+    windowMs: 10_000,
+    keyGenerator: getIp,
+    max: 5,
+    message: { error: "Too many image uploads" },
+});
+
+// Speed tests: 10 requests per 10 minutes per IP
+export const speedTestLimiter = rateLimit({
+    windowMs: 10 * 60_000,
+    keyGenerator: getIp,
+    max: 10,
+    message: { error: "Too many speed tests" },
+});
+
 // Limit open WebSocket connections per IP (upgrades bypass Express, hence the connection handler calls this directly)
 const wsConnections = new Map(); // IP -> open connection count
 
@@ -35,11 +51,3 @@ export const wsConnectionLimiter = {
         else wsConnections.delete(ip);
     },
 };
-
-// Notification image uploads: 5 per 10 seconds per IP
-export const imageUploadLimiter = rateLimit({
-    windowMs: 10_000,
-    keyGenerator: getIp,
-    max: 5,
-    message: { error: "Too many image uploads" },
-});

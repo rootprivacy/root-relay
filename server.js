@@ -7,6 +7,7 @@ import { decode } from "cbor-x";
 import { wsConnectionLimiter, getIp } from "./rateLimiters.js";
 import firmwareRouter from "./firmwareRouter.js";
 import notificationRouter from "./notificationRouter.js";
+import speedTestRouter from "./speedTestRouter.js";
 
 const PORT = Number(process.env.PORT) || 3013;
 
@@ -21,10 +22,14 @@ app.use(cors({
         "https://rootprivacy.com",
     ]
 }));
-app.use(express.json());
+app.use((req, res, next) => {
+    if (req.originalUrl.toLowerCase().startsWith("/speedtest")) next(); // Body data doesn't need to be read
+    else express.json()(req, res, next);
+});
 
 // Routers
 app.use("/firmware", firmwareRouter);
+app.use("/speedtest", speedTestRouter);
 app.use("/notifications", notificationRouter);
 
 const clients = new Map(); // clientId -> Set<WebSocket>
@@ -34,7 +39,7 @@ async function initWebSocketServer(server) {
         const wss = new WebSocketServer({
             server,
             path: '/ws',
-            maxPayload: 3 * 1024 * 1024, // 3 MB message size limit
+            maxPayload: 3 * 1024 * 1024, // 3 MiB message size limit
             verifyClient: (info, done) => done(!wsConnectionLimiter.isFull(info.req), 429, "Too many connections from this IP!"),
         });
 
