@@ -49,7 +49,8 @@ async function handleFirmwareUpdate(channel, req, res) {
                 url: bundleUrl,
                 sha256: metadata.sha256,
                 size: metadata.size || 0,
-                compatible: metadata.compatible
+                compatible: metadata.compatible,
+                releaseNotesUrl: metadata.releaseNotesUrl
             };
 
             // Update cache

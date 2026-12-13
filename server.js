@@ -40,7 +40,11 @@ async function initWebSocketServer(server) {
             server,
             path: '/ws',
             maxPayload: 3 * 1024 * 1024, // 3 MiB message size limit
-            verifyClient: (info, done) => done(!wsConnectionLimiter.isFull(info.req), 429, "Too many connections from this IP!"),
+            verifyClient: (info, done) => {
+                const key = new URLSearchParams(info.req.url.split("?")[1]).get("key");
+                if (key !== "free") return done(false, 401, "Invalid relay key!");
+                done(!wsConnectionLimiter.isFull(info.req), 429, "Too many connections from this IP!");
+            },
         });
 
         // Start heartbeat
@@ -58,8 +62,12 @@ async function initWebSocketServer(server) {
             ws.messageCount = 0;
             ws.messageWindow = Date.now();
 
-            const url = new URL(req.url, `http://${req.headers.host}`);
-            const clientId = url.searchParams.get("client-id");
+            // Register first so that errors don't throw
+            ws.on("error", (error) => {
+                console.error(`WebSocket client error:`, error);
+            });
+
+            const clientId = new URLSearchParams(req.url.split("?")[1]).get("client-id");
             if (!clientId) return ws.close(1008, "Missing client-id!");
 
             const ip = wsConnectionLimiter.register(req);
@@ -68,7 +76,7 @@ async function initWebSocketServer(server) {
             if (!clients.has(clientId)) clients.set(clientId, new Set());
             clients.get(clientId).add(ws);
 
-            ws.on('pong', () => { ws.isAlive = true; });
+            ws.on("pong", () => { ws.isAlive = true; });
 
             ws.on("message", (msg) => {
                 // Rate limit to 50 messages/s
@@ -111,10 +119,6 @@ async function initWebSocketServer(server) {
                     set.delete(ws);
                     if (set.size === 0) clients.delete(ws.clientId);
                 }
-            });
-
-            ws.on("error", (error) => {
-                console.error(`WebSocket client error:`, error);
             });
         });
 
