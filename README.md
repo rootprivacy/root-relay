@@ -1,12 +1,12 @@
 # ROOT (Relay)
-Relay server for ROOT. Used for relaying end-2-end encrypted data between connected devices and ROOT products, and enables OTA updates.
+Relay server for ROOT. Used for relaying end-to-end encrypted data between connected devices and ROOT products, and enables OTA updates.
 
 ## One-click deploy
 
 [![Deploy to DO](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/rootprivacy/root-relay/tree/main&refcode=65ee4841aa2f)
 
 Once deployed, click "Live App" and you should get redirected to a URL like `https://root-relay-abcd.ondigitalocean.app/`. To verify it's working, test the `/health` route 
-direclty in the browser (simply append it to the URL). You should get a positive response.
+direclty in the browser (simply append it to the URL). You should get a successful response.
 
 ## How to self-host
 
